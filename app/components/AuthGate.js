@@ -41,8 +41,22 @@ export default function AuthGate({ children }) {
   useEffect(() => {
     // Wake the HDD while the user is still on login/home, not after they pick a show
     fetch('/api/wake', { method: 'POST' }).catch(() => {});
-    setAuthed(!!loadAuth());
-    setChecked(true);
+    if (loadAuth()) {
+      setAuthed(true);
+      setChecked(true);
+      return;
+    }
+    // On the home LAN the server logs in for us; anywhere else this 403s → login form
+    fetch('/api/auth/lan', { method: 'POST' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(json => {
+        const token = json?.data?.token ?? json?.data;
+        if (!json?.success || !token) return;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ token }));
+        setAuthed(true);
+      })
+      .catch(() => {})
+      .finally(() => setChecked(true));
   }, []);
 
   async function handleLogin(e) {

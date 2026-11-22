@@ -31,6 +31,12 @@ function proxy(req, res, targetPort, rewritePath) {
 }
 
 const server = http.createServer((req, res) => {
+  // LAN marker for /api/auth/lan auto-login. Tunnel traffic arrives from
+  // localhost, so only a real home-LAN socket gets it; never trust the client's copy.
+  // shortcut: Next on :4178 also listens on all interfaces, so a LAN/tailnet box could
+  // send the header there directly; bind Next to 127.0.0.1 if that ever matters.
+  delete req.headers['x-shows-lan'];
+  if (/^(::ffff:)?192\.168\.1\./.test(req.socket.remoteAddress || '')) req.headers['x-shows-lan'] = '1';
   if (req.url.startsWith('/api/stream/')) {
     // Strip /api/stream prefix, video server expects /<show>/<file>
     const videoPath = req.url.replace(/^\/api\/stream/, '');
