@@ -3,7 +3,7 @@ import Script from 'next/script';
 import AuthGate from './components/AuthGate';
 
 export const metadata = {
-  title: 'Cursed Shrine — Shows',
+  title: 'Shows — Cursed Shrine',
   description: 'Personal media library',
   icons: {
     icon: [
